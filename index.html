@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05050f">
+<title>Clayton Barros · Trader & Estrategista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:      #00e676;
+    --green-mid:  #00c853;
+    --green-dim:  rgba(0,230,118,0.12);
+    --green-glow: rgba(0,230,118,0.35);
+    --red:        #ff1744;
+    --wa:         #25d366;
+    --bg:         #05050f;
+    --bg2:        #0b0b1c;
+    --bg3:        #10102a;
+    --text:       #eef2f7;
+    --muted:      #5a6478;
+    --white:      #ffffff;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html { height: 100%; scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ══════════════════════════════════════
+     BACKGROUND LAYER
+  ══════════════════════════════════════ */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .ambient-top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 45vh;
+    background: radial-gradient(ellipse 80% 60% at 50% -5%,
+      rgba(0,230,118,0.11) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .ambient-bot {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 30vh;
+    background: radial-gradient(ellipse 60% 50% at 80% 110%,
+      rgba(0, 80, 40, 0.07) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ══════════════════════════════════════
+     LAYOUT
+  ══════════════════════════════════════ */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 40px 18px 52px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ══════════════════════════════════════
+     PROFILE
+  ══════════════════════════════════════ */
+  .profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
+    opacity: 0;
+    transform: translateY(-18px);
+    animation: fadeDown 0.75s cubic-bezier(0.34,1.56,0.64,1) 0.08s forwards;
+  }
+
+  .avatar-outer {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin-bottom: 16px;
+  }
+
+  /* Outer blur glow ring */
+  .avatar-outer::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--green) 0deg,
+      transparent 70deg,
+      var(--green-mid) 150deg,
+      transparent 230deg,
+      var(--green) 360deg
+    );
+    filter: blur(6px);
+    animation: spin 5s linear infinite;
+    opacity: 0.7;
+  }
+
+  /* Crisp spinning ring */
+  .avatar-ring {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--green) 0deg,
+      rgba(0,230,118,0.15) 85deg,
+      var(--green-mid) 170deg,
+      rgba(0,230,118,0.15) 255deg,
+      var(--green) 360deg
+    );
+    animation: spin 5s linear infinite;
+    z-index: 1;
+  }
+
+  /* Inner photo */
+  .avatar-photo {
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg);
+    z-index: 2;
+  }
+
+  .avatar-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 50%;
+    display: block;
+  }
+
+  /* Pulsing ambient halo */
+  .avatar-outer::after {
+    content: '';
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      var(--green-glow) 0%, transparent 68%);
+    animation: halo 3.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .profile-name {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(1.3rem, 5vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    background: linear-gradient(130deg, #ffffff 20%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  .profile-role {
+    margin-top: 6px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .divider {
+    width: 36px;
+    height: 2px;
+    background: linear-gradient(90deg,
+      transparent, var(--green) 40%, var(--green-mid) 60%, transparent);
+    border-radius: 2px;
+    margin-top: 14px;
+  }
+
+  /* ══════════════════════════════════════
+     CARDS LIST
+  ══════════════════════════════════════ */
+  .links {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ── Card Base ── */
+  .card {
+    position: relative;
+    display: block;
+    text-decoration: none;
+    border-radius: 14px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      transform 0.28s cubic-bezier(0.34,1.56,0.64,1),
+      box-shadow 0.28s ease,
+      opacity 0.28s ease;
+    will-change: transform;
+    cursor: pointer;
+  }
+
+  .card.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .card:hover {
+    transform: translateY(-4px) scale(1.012);
+    box-shadow:
+      0 0 0 1px rgba(0,230,118,0.75),
+      0 14px 44px rgba(0,230,118,0.16),
+      0 4px 16px rgba(0,0,0,0.55);
+    z-index: 2;
+  }
+
+  .card:not(:hover) {
+    box-shadow:
+      0 0 0 1px rgba(0,230,118,0.14),
+      0 2px 12px rgba(0,0,0,0.4);
+  }
+
+  .card:active {
+    transform: scale(0.966) !important;
+    transition-duration: 0.1s !important;
+  }
+
+  /* Shimmer sweep on hover */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      108deg,
+      transparent 30%,
+      rgba(255,255,255,0.055) 50%,
+      transparent 70%
+    );
+    transform: translateX(-110%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .card:hover::after {
+    transform: translateX(110%);
+  }
+
+  /* ── Image Cards ── */
+  .card-img {
+    height: 128px;
+  }
+
+  .card-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.42) saturate(1.25);
+    transition: filter 0.45s ease, transform 0.45s ease;
+    display: block;
+  }
+
+  .card:hover .card-bg {
+    filter: brightness(0.6) saturate(1.4);
+    transform: scale(1.05);
+  }
+
+  /* Gradient left overlay for text legibility */
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      rgba(5,5,15,0.93) 0%,
+      rgba(5,5,15,0.72) 45%,
+      rgba(5,5,15,0.28) 100%
+    );
+    z-index: 1;
+  }
+
+  /* ── Flat Cards ── */
+  .card-flat {
+    background: var(--bg2);
+  }
+
+  /* ── Inner Row ── */
+  .card-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px;
+    height: 100%;
+  }
+
+  .card-img .card-inner { height: 128px; }
+  .card-flat .card-inner { height: 70px; }
+
+  /* ── Platform Icon ── */
+  .platform-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+
+  .platform-icon svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+  }
+
+  .icon-yt   { background: #ff0000; }
+  .icon-wa   { background: #25d366; }
+  .icon-wa2  { background: linear-gradient(135deg,#25d366,#075e54); }
+
+  /* ── Text Block ── */
+  .card-text { flex: 1; min-width: 0; }
+
+  .card-eyebrow {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 3px;
+  }
+
+  .card-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(0.85rem, 3.5vw, 0.97rem);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.22;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-sub {
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Arrow ── */
+  .card-arrow {
+    color: var(--green);
+    opacity: 0.45;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    font-style: normal;
+  }
+
+  .card:hover .card-arrow {
+    opacity: 1;
+    transform: translateX(5px);
+  }
+
+  /* ── Badge on YouTube card ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,23,68,0.18);
+    border: 1px solid rgba(255,23,68,0.35);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ff4f70;
+    margin-top: 4px;
+    width: fit-content;
+  }
+
+  .badge-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #ff1744;
+    animation: blink 1.4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  /* ══════════════════════════════════════
+     FOOTER
+  ══════════════════════════════════════ */
+  .footer {
+    margin-top: 30px;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    opacity: 0.45;
+  }
+
+  /* ══════════════════════════════════════
+     KEYFRAMES
+  ══════════════════════════════════════ */
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes halo {
+    0%, 100% { opacity: 0.25; transform: scale(0.93); }
+    50%       { opacity: 0.6;  transform: scale(1.07); }
+  }
+
+  @keyframes fadeDown {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.2; }
+  }
+
+  /* ══════════════════════════════════════
+     RESPONSIVE
+  ══════════════════════════════════════ */
+  @media (max-width: 360px) {
+    .page { padding: 30px 14px 40px; }
+    .card-img { height: 112px; }
+    .card-img .card-inner { height: 112px; }
+    .card-flat .card-inner { height: 64px; }
+    .links { gap: 8px; }
+  }
+
+  @media (min-width: 600px) {
+    .page { padding: 56px 28px 64px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="ambient-top"></div>
+<div class="ambient-bot"></div>
+
+<div class="page">
+
+  <!-- ── PROFILE ── -->
+  <div class="profile">
+    <div class="avatar-outer">
+      <div class="avatar-ring"></div>
+      <div class="avatar-photo">
+        <img src="CLAYTON1-5.png" alt="Clayton Barros">
+      </div>
+    </div>
+    <h1 class="profile-name">Clayton Barros</h1>
+    <p class="profile-role">Trader · Estrategista · Autor</p>
+    <div class="divider"></div>
+  </div>
+
+  <!-- ── LINKS ── -->
+  <div class="links">
+
+    <!-- 1. Fábrica de Estratégias -->
+    <a class="card card-img"
+       href="https://fabrica-estrategias.vercel.app/"
+       target="_blank" rel="noopener noreferrer">
+      <img class="card-bg" src="Fábrica1.png" alt="">
+      <div class="card-overlay"></div>
+      <div class="card-inner">
+        <div class="card-text">
+          <div class="card-eyebrow">Plataforma</div>
+          <div class="card-title">Fábrica de Estratégias</div>
+          <div class="card-sub">Estratégias quantitativas de alto desempenho</div>
+        </div>
+        <i class="card-arrow">→</i>
+      </div>
+    </a>
+
+    <!-- 2. YouTube -->
+    <a class="card card-flat"
+       href="https://www.youtube.com/@claytonbarrosquant"
+       target="_blank" rel="noopener noreferrer">
+      <div class="card-inner">
+        <div class="platform-icon icon-yt">
+          <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </div>
+        <div class="card-text">
+          <div class="card-eyebrow">YouTube</div>
+          <div class="card-title">@claytonbarrosquant</div>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Day trade sem dados é jogo de azar
+          </div>
+        </div>
+        <i class="card-arrow">→</i>
+      </div>
+    </a>
+
+    <!-- 3. O Trader Funcional -->
+    <a class="card card-img"
+       href="https://pay.hotmart.com/O104131307F?bid=1772631745441"
+       target="_blank" rel="noopener noreferrer">
+      <img class="card-bg" src="cover1000.png" alt="" style="object-position:center 15%">
+      <div class="card-overlay"></div>
+      <div class="card-inner">
+        <div class="card-text">
+          <div class="card-eyebrow">Livro</div>
+          <div class="card-title">O Trader Funcional</div>
+          <div class="card-sub">Destrinchando o modelo institucional</div>
+        </div>
+        <i class="card-arrow">→</i>
+      </div>
+    </a>
+
+    <!-- 4. Comunidade WhatsApp -->
+    <a class="card card-flat"
+       href="https://chat.whatsapp.com/KHIwYzA7WHFEWuEQZPnHGF"
+       target="_blank" rel="noopener noreferrer">
+      <div class="card-inner">
+        <div class="platform-icon icon-wa">
+          <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+          </svg>
+        </div>
+        <div class="card-text">
+          <div class="card-eyebrow">Comunidade</div>
+          <div class="card-title">Passando o Mercado a Limpo</div>
+          <div class="card-sub">Grupo exclusivo no WhatsApp</div>
+        </div>
+        <i class="card-arrow">→</i>
+      </div>
+    </a>
+
+    <!-- 5. Contato WhatsApp -->
+    <a class="card card-flat"
+       href="https://wa.link/7xjrac"
+       target="_blank" rel="noopener noreferrer">
+      <div class="card-inner">
+        <div class="platform-icon icon-wa2">
+          <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+          </svg>
+        </div>
+        <div class="card-text">
+          <div class="card-eyebrow">Contato Direto</div>
+          <div class="card-title">Fale Comigo no WhatsApp</div>
+          <div class="card-sub">Tire suas dúvidas agora</div>
+        </div>
+        <i class="card-arrow">→</i>
+      </div>
+    </a>
+
+  </div><!-- /links -->
+
+  <p class="footer">© 2025 Clayton Barros · Todos os direitos reservados</p>
+
+</div><!-- /page -->
+
+<script>
+/* ═══════════════════════════════════════
+   CANVAS BACKGROUND
+═══════════════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* -- Chart-line random walk -- */
+  class ChartLine {
+    constructor(index) {
+      this.index = index;
+      this.init();
+    }
+    init() {
+      this.baseY  = H * (0.15 + Math.random() * 0.75);
+      this.speed  = 0.25 + Math.random() * 0.55;
+      this.offset = Math.random() * (W + 300);
+      this.alpha  = 0.07 + Math.random() * 0.13;
+      this.pts    = this.gen();
+    }
+    gen() {
+      const pts = [];
+      let x = 0, y = this.baseY;
+      while (x < W + 320) {
+        y += (Math.random() - 0.47) * 20;
+        y  = Math.max(H * 0.05, Math.min(H * 0.95, y));
+        pts.push([x, y]);
+        x += 5 + Math.random() * 11;
+      }
+      return pts;
+    }
+    draw(tick) {
+      const shift = (tick * this.speed + this.offset) % (W + 320);
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(0,230,118,${this.alpha})`;
+      ctx.lineWidth = 1;
+      let started = false;
+      for (const [px0, py] of this.pts) {
+        const px = px0 - shift;
+        if (px < -20 || px > W + 20) { started = false; continue; }
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else            ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /* -- Floating particle -- */
+  class Particle {
+    constructor() { this.spawn(true); }
+    spawn(random) {
+      this.x    = Math.random() * W;
+      this.y    = random ? Math.random() * H : H + 8;
+      this.vy   = -(0.15 + Math.random() * 0.45);
+      this.vx   = (Math.random() - 0.5) * 0.25;
+      this.r    = 0.8 + Math.random() * 1.8;
+      this.maxA = 0.18 + Math.random() * 0.28;
+      this.life = 0;
+      this.max  = 220 + Math.random() * 280;
+    }
+    tick() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life++;
+      if (this.life > this.max || this.y < -12) this.spawn(false);
+    }
+    draw() {
+      const p = this.life / this.max;
+      const a = this.maxA * Math.min(1, this.life / 35) * Math.max(0, 1 - p);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,230,118,${a})`;
+      ctx.fill();
+    }
+  }
+
+  /* -- Grid -- */
+  function drawGrid() {
+    ctx.strokeStyle = 'rgba(0,230,118,0.035)';
+    ctx.lineWidth   = 1;
+    for (let x = 0; x < W; x += 72) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += 72) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+  }
+
+  const lines     = Array.from({ length: 7 }, (_, i) => new ChartLine(i));
+  const particles = Array.from({ length: 30 }, () => new Particle());
+  let tick = 0;
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    drawGrid();
+    lines.forEach(l => l.draw(tick));
+    particles.forEach(p => { p.tick(); p.draw(); });
+    tick++;
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ═══════════════════════════════════════
+   CARD ENTRANCE ANIMATIONS
+═══════════════════════════════════════ */
+(function () {
+  const cards = document.querySelectorAll('.card');
+  cards.forEach((card, i) => {
+    card.style.transitionDelay = `${0.32 + i * 0.095}s`;
+  });
+
+  // Use IntersectionObserver — graceful for scroll too
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  cards.forEach(c => io.observe(c));
+})();
+</script>
+</body>
+</html>
